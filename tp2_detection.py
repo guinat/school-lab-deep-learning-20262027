@@ -1169,7 +1169,7 @@ def _(mo):
 @app.cell
 def _(mo):
     mo.md(r"""
-    **Votre réponse :** ...
+    **Votre réponse :** Seul YOLO + SAM permet de compter les personnes car chaque personne a son propre masque (une couleur par personne). DeepLab met toutes les personnes dans la même classe donc on peut pas les séparer quand elles se touchent. DeepLab est le plus rapide (environ 190 ms contre 1100 à 1350 ms pour YOLO + SAM). J'utiliserais DeepLab pour savoir où il y a des gens sans les compter par exemple une zone interdite. YOLO + SAM quand il faut compter ou suivre chaque personne mais c'est plus lent.
     """)
     return
 
