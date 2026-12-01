@@ -1229,14 +1229,14 @@ def _(mo):
     | Rubrique | Votre réponse |
     |---|---|
     | Problème métier | Détecter les personnes sans casque sur un chantier |
-    | Baseline classique et son score (test, classe casque : elle ne détecte pas l'absence de casque) | ... |
-    | Modèle retenu et pourquoi | ... |
-    | Métrique principale et score obtenu (test, classe `no_helmet`, au seuil retenu) | ... |
-    | Seuil retenu et justification métier | ... |
-    | Coût (entraînement, inférence, matériel) ; pour l'inférence, le modèle fourni a la même architecture que le YOLOv8n de l'étape 4 | ... |
-    | Principaux cas d'échec | ... |
-    | Le deep learning est-il justifié ici ? | ... |
-    | Déployable en l'état ? Sinon, que manque-t-il ? | ... |
+    | Baseline classique et son score (test, classe casque : elle ne détecte pas l'absence de casque) | Seuillage de couleur HSV (casques jaunes et orange). Précision 25 % et rappel 6 % sur le test (18 trouvés sur 294). YOLO fait 88 % et 66 % sur les mêmes images |
+    | Modèle retenu et pourquoi | YOLOv8n fine-tuné 20 époques. Il détecte directement no_helmet ce que la baseline peut pas faire. Il est petit et rapide |
+    | Métrique principale et score obtenu (test, classe `no_helmet`, au seuil retenu) | Rappel 50 % et précision 56 % au seuil 0,1 (179 objets donc ± 7 points environ) |
+    | Seuil retenu et justification métier | 0,1. Rater un ouvrier sans casque coûte plus cher qu'une fausse alerte donc on privilégie le rappel |
+    | Coût (entraînement, inférence, matériel) ; pour l'inférence, le modèle fourni a la même architecture que le YOLOv8n de l'étape 4 | Entraînement environ 45 min sur mon CPU (48 s pour le court). Inférence environ 36 ms par image sur CPU donc à peu près 25 images par seconde, ça suffit pour une caméra. Un GPU serait mieux pour entraîner plus longtemps |
+    | Principaux cas d'échec | Personnes loin et petites. Têtes avec bonnet ou capuche. Classe no_helmet peu représentée |
+    | Le deep learning est-il justifié ici ? | Oui. La baseline couleur trouve presque rien et peut pas voir l'absence de casque |
+    | Déployable en l'état ? Sinon, que manque-t-il ? | Non. Le rappel de 50 % est trop bas : on rate un ouvrier sans casque sur deux. Il faut plus d'images no_helmet, un entraînement plus long sur GPU et un test sur les vraies caméras du chantier |
     """)
     return
 
