@@ -894,7 +894,23 @@ def _(mo):
 def courbe_seuils(predictions_par_image, verites_par_image, seuils):
     """Précision, rappel et F1 cumulés sur toutes les images, pour chaque seuil de confiance."""
     # TODO 5
-    raise NotImplementedError("À compléter")
+    res = {"seuil": [], "precision": [], "rappel": [], "f1": []}
+    for seuil in seuils:
+        tp, fp, fn = 0, 0, 0
+        for preds, verites in zip(predictions_par_image, verites_par_image):
+            gardees = [(b, s) for b, s in preds if s >= seuil]
+            r = evaluer_detections(gardees, verites)
+            tp += r["tp"]
+            fp += r["fp"]
+            fn += r["fn"]
+        p = tp / (tp + fp) if tp + fp > 0 else 0.0
+        r = tp / (tp + fn) if tp + fn > 0 else 0.0
+        f1 = 2 * p * r / (p + r) if p + r > 0 else 0.0
+        res["seuil"].append(seuil)
+        res["precision"].append(p)
+        res["rappel"].append(r)
+        res["f1"].append(f1)
+    return res
 
 
 @app.cell(hide_code=True)
@@ -1072,9 +1088,9 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. Je prends 0,1. Entre 0,2 et 0,35 le rappel bouge presque pas donc ça sert à rien. À 0,1 on rate moins de gens sans casque et la précision reste vers 55 %. Rater un ouvrier sans casque c'est plus grave qu'une fausse alerte. À 0,05 il y a trop de fausses alertes.
+    2. Sur le test : précision 56 % et rappel 50 %. C'est proche de la validation. Mais il y a peu d'objets (71 en validation et 179 en test) donc c'est à environ ± 7 points sur le test et ± 11 sur la validation. Les chiffres sont des ordres de grandeur.
+    3. Les oublis c'est surtout des gens loin et tout petits (plans larges entrepôt). Les fausses alertes c'est des têtes avec un bonnet ou une capuche et des gens petits au loin.
     """)
     return
 
