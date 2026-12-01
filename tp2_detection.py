@@ -851,9 +851,9 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. Les mieux détectées sont goggles (0,88) Person (0,88) vest (0,84) et forklift (0,81). Person a beaucoup d'exemples (environ 1700) et des boîtes assez grandes. Forklift a peu d'exemples mais ses boîtes sont énormes (37 % de l'image) donc facile à trouver. Les moins bien détectées sont no_goggle (0,05) no_helmet (0,45) et no_gloves (0,58). no_goggle cumule tout : c'est la classe la plus rare (environ 230 boîtes) et ses boîtes sont minuscules. En général les classes no_* ont moins d'exemples que les classes "avec équipement" donc elles sont moins bien apprises. C'est embêtant car ce sont elles qu'on veut détecter pour la sécurité.
+    2. Le mAP@0.5 compte une boîte juste dès que l'IoU dépasse 0,5. Le mAP@0.5:0.95 fait la moyenne sur des seuils de 0,5 à 0,95 donc de plus en plus stricts. Une boîte juste à 0,95 l'est aussi à 0,5 donc il peut pas être plus grand. Le plus gros écart est pour goggles (0,88 contre 0,40) puis forklift gloves et vest. Les lunettes sont toutes petites : quelques pixels de décalage font beaucoup baisser l'IoU donc elles passent à 0,5 mais pas aux seuils stricts. Pour forklift les bords d'un engin sont flous à placer exactement.
+    3. Mon fine-tuning court a pris 48 s avec 30 % des images 2 époques et 320 px. Pour le modèle fourni il faut 100 % des images 20 époques et 416 px. Ça donne 48 × (1 / 0,3) × (20 / 2) × (416 / 320)² ≈ 48 × 56 ≈ 2700 s soit environ 45 min. Ça colle avec les 50 min annoncées. Sur CPU ça passe pour un petit TD mais un vrai projet c'est plus d'images 100 époques et un modèle plus gros donc des heures voire des jours. Il faut un GPU (Colab Kaggle ou un serveur) qui va 10 à 50 fois plus vite.
     """)
     return
 
