@@ -242,7 +242,19 @@ def _(mo):
 def iou(boite_a, boite_b):
     """IoU entre deux boîtes [x1, y1, x2, y2]. Renvoie un float dans [0, 1]."""
     # TODO 1
-    raise NotImplementedError("À compléter")
+    xa1, ya1, xa2, ya2 = [float(v) for v in boite_a]
+    xb1, yb1, xb2, yb2 = [float(v) for v in boite_b]
+
+    x1 = max(xa1, xb1)
+    y1 = max(ya1, yb1)
+    x2 = min(xa2, xb2)
+    y2 = min(ya2, yb2)
+
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    aire_a = (xa2 - xa1) * (ya2 - ya1)
+    aire_b = (xb2 - xb1) * (yb2 - yb1)
+    union = aire_a + aire_b - inter
+    return inter / union
 
 
 @app.cell(hide_code=True)
@@ -278,7 +290,14 @@ def _(np):
     def nms(boites, scores, seuil_iou):
         """Non-Maximum Suppression. Renvoie la liste des indices conservés, par score décroissant."""
         # TODO 2
-        raise NotImplementedError("À compléter")
+        restants = list(np.argsort(-np.asarray(scores)))
+        gardes = []
+        while restants:
+            meilleur = restants.pop(0)
+            gardes.append(int(meilleur))
+            restants = [i for i in restants if iou(boites[meilleur], boites[i]) <= seuil_iou]
+        return gardes
+
     return (nms,)
 
 
@@ -499,17 +518,15 @@ def _(mo):
     return
 
 
-@app.cell
-def _(cv2, np):
-    def boites_depuis_masque(masque, aire_min):
-        """Une boîte [x1, y1, x2, y2] par composante connexe d'au moins aire_min pixels."""
-        # TODO 3
-        raise NotImplementedError("À compléter")
-    return (boites_depuis_masque,)
+@app.function
+def boites_depuis_masque(masque, aire_min):
+    """Une boîte [x1, y1, x2, y2] par composante connexe d'au moins aire_min pixels."""
+    # TODO 3
+    raise NotImplementedError("À compléter")
 
 
 @app.cell(hide_code=True)
-def _(boites_depuis_masque, mo, tests, tp):
+def _(mo, tests, tp):
     ok_todo3, _affichage = tp.verifier(tests.tests_boites_masque(boites_depuis_masque), mo)
     _affichage
     return (ok_todo3,)
@@ -585,7 +602,7 @@ def _(images_val, mo):
 
 
 @app.cell
-def _(boites_depuis_masque, cv2, hsv_aire, hsv_sat, hsv_teinte, hsv_val, np):
+def _(cv2, hsv_aire, hsv_sat, hsv_teinte, hsv_val, np):
     def detecter_casques_couleur(image_rgb):
         """Baseline classique : renvoie (masque, liste de (boite, score)) pour une image RGB."""
         _hsv = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2HSV)
@@ -1207,7 +1224,7 @@ def _(mo):
 
 
 @app.cell
-def _(boites_depuis_masque, bouton_neu, cv2, mo, np, ok_todo3, ok_todo4, tp):
+def _(bouton_neu, cv2, mo, np, ok_todo3, ok_todo4, tp):
     tp.bloquer_si(not (ok_todo3 and ok_todo4), mo, "Terminez les TODO 3 et 4 d'abord.")
     mo.stop(not tp.lance(bouton_neu), mo.md("Cliquez pour lancer (plusieurs minutes sur CPU : trois époques de fine-tuning)."))
     _cible = tp.DONNEES / "neu-yolo"
