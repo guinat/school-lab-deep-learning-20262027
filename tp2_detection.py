@@ -411,7 +411,7 @@ def _(mo):
 @app.cell
 def _(mo):
     mo.md(r"""
-    **Votre réponse :** ...
+    **Votre réponse :** Non les classes sont pas équilibrées. Boots et Person ont environ 1700 boîtes alors que no_goggle et forklift en ont à peine 230. La classe qui risque d'être la plus mal détectée c'est no_goggle. Elle a très peu d'exemples et ses boîtes sont minuscules (presque 0 % de l'image) donc le modèle la voit peu et a du mal à la repérer. C'est embêtant parce que c'est justement une infraction qu'on veut détecter. Si le modèle la rate on a un faux négatif : un ouvrier sans lunettes passe sans alerte. Pour la sécurité rater une infraction est bien plus grave qu'une fausse alerte. Les autres classes no_* ont le même souci avec moins d'exemples que les classes "avec équipement".
     """)
     return
 
@@ -518,15 +518,24 @@ def _(mo):
     return
 
 
-@app.function
-def boites_depuis_masque(masque, aire_min):
-    """Une boîte [x1, y1, x2, y2] par composante connexe d'au moins aire_min pixels."""
-    # TODO 3
-    raise NotImplementedError("À compléter")
+@app.cell
+def _(cv2, np):
+    def boites_depuis_masque(masque, aire_min):
+        """Une boîte [x1, y1, x2, y2] par composante connexe d'au moins aire_min pixels."""
+        # TODO 3
+        n, etiquettes, stats, centres = cv2.connectedComponentsWithStats(masque.astype(np.uint8))
+        boites = []
+        for i in range(1, n):
+            x, y, largeur, hauteur, aire = stats[i]
+            if aire >= aire_min:
+                boites.append([x, y, x + largeur, y + hauteur])
+        return boites
+
+    return (boites_depuis_masque,)
 
 
 @app.cell(hide_code=True)
-def _(mo, tests, tp):
+def _(boites_depuis_masque, mo, tests, tp):
     ok_todo3, _affichage = tp.verifier(tests.tests_boites_masque(boites_depuis_masque), mo)
     _affichage
     return (ok_todo3,)
@@ -557,7 +566,25 @@ def _(mo):
 def evaluer_detections(predictions, verites, seuil_iou=0.5):
     """predictions : liste de (boite, score) ; verites : liste de boîtes. Renvoie tp, fp, fn, precision, rappel."""
     # TODO 4
-    raise NotImplementedError("À compléter")
+    predictions = sorted(predictions, key=lambda p: p[1], reverse=True)
+    associee = [False] * len(verites)
+    tp, fp = 0, 0
+    for boite, score in predictions:
+        meilleure_iou, meilleur_j = 0.0, -1
+        for j, v in enumerate(verites):
+            if not associee[j]:
+                val = iou(boite, v)
+                if val > meilleure_iou:
+                    meilleure_iou, meilleur_j = val, j
+        if meilleur_j >= 0 and meilleure_iou >= seuil_iou:
+            tp += 1
+            associee[meilleur_j] = True
+        else:
+            fp += 1
+    fn = len(verites) - tp
+    precision = tp / (tp + fp) if tp + fp > 0 else 0.0
+    rappel = tp / (tp + fn) if tp + fn > 0 else 0.0
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "rappel": rappel}
 
 
 @app.cell(hide_code=True)
@@ -602,7 +629,7 @@ def _(images_val, mo):
 
 
 @app.cell
-def _(cv2, hsv_aire, hsv_sat, hsv_teinte, hsv_val, np):
+def _(boites_depuis_masque, cv2, hsv_aire, hsv_sat, hsv_teinte, hsv_val, np):
     def detecter_casques_couleur(image_rgb):
         """Baseline classique : renvoie (masque, liste de (boite, score)) pour une image RGB."""
         _hsv = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2HSV)
@@ -700,8 +727,8 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
+    1. Elle rate presque tous les casques : rappel de 6,6 % donc 155 oublis pour 11 trouvés. Les casques blancs bleus rouges ou verts sont hors de la plage de teinte et un casque à l'ombre passe pas le seuil de luminosité. Elle fait aussi des fausses alertes (21 sur 32 boîtes) sur les objets jaunes ou orange comme les gilets les engins ou les panneaux.
+    2. Non. Elle cherche juste des pixels d'une certaine couleur. Une tête sans casque c'est des cheveux ou de la peau donc rien à chercher par la couleur. Pour voir l'absence de casque il faut comprendre qu'il y a une tête et qu'il y a rien dessus. Ça demande un modèle appris.
     """)
     return
 
@@ -1224,7 +1251,7 @@ def _(mo):
 
 
 @app.cell
-def _(bouton_neu, cv2, mo, np, ok_todo3, ok_todo4, tp):
+def _(boites_depuis_masque, bouton_neu, cv2, mo, np, ok_todo3, ok_todo4, tp):
     tp.bloquer_si(not (ok_todo3 and ok_todo4), mo, "Terminez les TODO 3 et 4 d'abord.")
     mo.stop(not tp.lance(bouton_neu), mo.md("Cliquez pour lancer (plusieurs minutes sur CPU : trois époques de fine-tuning)."))
     _cible = tp.DONNEES / "neu-yolo"
