@@ -1037,13 +1037,17 @@ def _(mo):
 
     Conclusion (à résolution égale, dégeler des étages vaut-il son coût par rapport à la tête seule ? Les écarts
     dépassent-ils l'incertitude de mesure ? Comment le résultat se situe-t-il par rapport au meilleur score de
-    l'étape 4 ? Quelle configuration retenez-vous ?) : ...
+    l'étape 4 ? Quelle configuration retenez-vous ?)
 
     **Conclusion :**
 
     En comparant les deux configurations on remarque que degeler 2 etages ameliore l'accuracy de 74.3% a 78.1% soit un gain de 3.8 points. Cependant le temps d'entrainement augmente de 116 a 151 secondes. Degeler des etages semble donc apporter une amelioration mais demande davantage de calcul...
 
-    Je retiens la configuration avec 2 etages degeles car elle obtient la meilleure accuracy observee sur la validation.
+    Par contre sur 370 images de validation l'incertitude est d'environ +/- 4 points (1.96 * racine(p(1-p)/n) avec p = 0.78). L'ecart de 3.8 points reste donc dans la marge d'erreur. On ne peut pas vraiment dire que degeler 2 etages est meilleur. Il faudrait plus d'images de validation ou relancer avec d'autres graines pour etre sur.
+
+    Par rapport a l'etape 4 c'est nettement moins bien. La feature extraction avec efficientnet_b0 + regression logistique faisait 94.6% en validation. Ca vient surement de la resolution plus petite (160 au lieu de 224). On entraine aussi seulement 3 epoques avec une tete qui part de zero alors qu'a l'etape 4 la regression logistique est entrainee jusqu'a convergence.
+
+    Je retiens la configuration avec 2 etages degeles car elle obtient la meilleure accuracy observee sur la validation parmi les configs de fine-tuning testees. Mais l'ecart reste dans la marge d'erreur.
     """)
     return
 
@@ -1347,6 +1351,10 @@ def _(mo):
     différera des images de test (photos d'utilisateurs, appareils, cadrage) ?
 
     Sur l'image contenant des objets le modele renvoie quand meme des races, Egyptian Mau a 13% ... les 3 resultats ne represente qu'une partie de ces 100%. Ici le score max est de 13% donc c'est assez reparti et montre bien que le model n'est pas certains il faudrait donc mettre en place un score min.
+
+    Par contre ce n'est pas fiable a chaque fois. Les probas sont forcement reparties sur les 37 races donc sur une autre image le modele pourrait tres bien donner un score eleve alors que ce n'est pas un animal.
+
+    En service les images seront differentes du test. Ce seront des photos prises au telephone par les utilisateurs avec du flou ou un mauvais eclairage. Le cadrage sera aussi different (animal de loin ou coupé ou plusieurs animaux sur la photo...). Il y aura aussi des races qui ne sont pas dans les 37 ou des animaux croisés et le modele donnera quand meme une des 37 races. Il faudrait donc tester sur des vraies photos d'utilisateurs avant de le mettre en service.
     """)
     return
 
