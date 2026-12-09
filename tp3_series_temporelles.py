@@ -1180,14 +1180,14 @@ def _(mo):
     | Rubrique | Prévision de la température | Détection d'anomalies |
     |---|---|---|
     | Problème métier | Anticiper une surchauffe du transformateur | Alerter l'opérateur sur un comportement anormal |
-    | Baseline classique et son score | ... | ... |
-    | Modèle retenu et pourquoi | ... | ... |
-    | Métrique principale et score obtenu | ... | ... |
-    | Seuil ou réglage retenu, justification métier | ... | ... |
-    | Coût (entraînement, inférence, matériel) | ... | ... |
-    | Principaux cas d'échec | ... | ... |
-    | Le deep learning est-il justifié ici ? | ... | ... |
-    | Déployable en l'état ? Sinon, que manque-t-il ? | ... | ... |
+    | Baseline classique et son score | Ridge : MAE de 1.146 degre (naive 1.269 degre) | ACP : AP de 0.445. Isolation Forest : AP de 0.307 (hasard 0.25) |
+    | Modèle retenu et pourquoi | Ridge. C'est le meilleur score et il est tres simple | Autoencodeur. Meilleure AP (0.561) et meilleur F1 (0.598) |
+    | Métrique principale et score obtenu | MAE test de 1.146 degre | AP de 0.561. Au centile 50 : rappel 77% et precision 40% |
+    | Seuil ou réglage retenu, justification métier | 96 h d'entree pour 24 h de prevision. Pour les reseaux la normalisation par fenetre est obligatoire | Centile 50 de la validation. Une panne coute bien plus cher qu'un deplacement donc on privilegie le rappel |
+    | Coût (entraînement, inférence, matériel) | Ridge : 0.02 s et 2328 parametres. Les reseaux : 12 a 132 s et 18 000 a 86 000 parametres. Tout tourne sur CPU | Environ 15 s d'entrainement sur CPU. Petit modele et inference rapide |
+    | Principaux cas d'échec | Changements de niveau brusques et pics de temperature | Capteurs figes et pics courts. Le seuil se transporte mal d'une periode a l'autre |
+    | Le deep learning est-il justifié ici ? | Non. Ridge fait mieux que les trois reseaux | Oui mais le gain est moyen (0.561 contre 0.445 pour l'ACP) |
+    | Déployable en l'état ? Sinon, que manque-t-il ? | Presque. Il faut reentrainer regulierement car le niveau change avec les saisons | Non. Les anomalies sont injectees, il faut tester sur de vraies pannes et recalculer le seuil regulierement |
     """)
     return
 
@@ -1210,7 +1210,11 @@ def _(mo):
     classique a-t-elle fait jeu égal ou mieux ? Proposez une règle pratique pour décider, au début d'un
     projet, s'il faut investir dans un réseau de neurones.
 
-    ...
+    Le deep learning a nettement gagne sur les images. Au TD 1, efficientnet_b0 fait 94.6% contre 15.4% pour la baseline HOG + SVM. Au TD 2, YOLO detecte bien les casques alors que le seuillage de couleur a un rappel de 6%. Pour les anomalies, l'autoencodeur gagne aussi mais de peu (AP 0.561 contre 0.445 pour l'ACP).
+
+    Pour la prevision de temperature, le classique fait mieux. Ridge a une MAE de 1.146 degre, meilleure que tous les reseaux. Il s'entraine en 0.02 s. Ici le pretraitement compte plus que l'architecture.
+
+    Regle: on commence toujours par une baseline classique simple. Si les donnees sont des images, du son ou du texte, le deep learning vaut le coup. Si ce sont des series ou des tableaux avec peu de donnees, on garde le classique sauf si le reseau fait nettement mieux pour un cout raisonnable.
     """)
     return
 
