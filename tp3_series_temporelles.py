@@ -369,16 +369,17 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _(np):
     def prevision_naive(X, horizon):
         """Répète la dernière valeur observée."""
         # TODO 3a
-        raise NotImplementedError("À compléter")
+        return np.repeat(X[:, -1:], horizon, axis=1)
 
     def prevision_saisonniere(X, horizon, periode=24):
         """Recopie ce qui s'est passé une période plus tôt (horizon <= periode)."""
         # TODO 3b
-        raise NotImplementedError("À compléter")
+        debut = X.shape[1] - periode
+        return X[:, debut:debut + horizon]
 
     return prevision_naive, prevision_saisonniere
 
@@ -452,7 +453,7 @@ def _(mo):
 @app.cell
 def _(mo):
     mo.md(r"""
-    **Votre réponse :** ...
+    **Votre réponse :** Non, la saisonniere fait moins bien que la naive (1.541 contre 1.269 degre). Je m'attendais a l'inverse vu le cycle journalier. Mais ce cycle est petit, environ 1 degre. Le niveau change plus d'un jour a l'autre, et la naive suit mieux ce niveau.
     """)
     return
 
