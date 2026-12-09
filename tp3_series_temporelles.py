@@ -506,7 +506,7 @@ def _(mo):
 
 
 @app.cell
-def _(nn):
+def _(nn, torch):
     class ConvCausale(nn.Module):
         def __init__(self, canaux_entree, canaux_sortie, noyau, dilatation):
             super().__init__()
@@ -516,7 +516,8 @@ def _(nn):
         def forward(self, x):  # x : (lot, canaux, temps)
             """Convolution qui conserve la longueur et ne regarde jamais le futur."""
             # TODO 4
-            raise NotImplementedError("À compléter")
+            x = torch.nn.functional.pad(x, (self.marge, 0))
+            return self.conv(x)
 
     return (ConvCausale,)
 
@@ -578,7 +579,7 @@ def _(mo):
 def decouper_en_patches(x, taille, pas):
     """(lot, longueur) -> (lot, n_patches, taille)."""
     # TODO 5
-    raise NotImplementedError("À compléter")
+    return x.unfold(1, taille, pas)
 
 
 @app.cell(hide_code=True)
@@ -639,7 +640,8 @@ def _(nn):
         def forward(self, x):  # x : (lot, longueur)
             """Le modèle interne prédit des écarts par rapport à la dernière valeur observée."""
             # TODO 6
-            raise NotImplementedError("À compléter")
+            dernier = x[:, -1:]
+            return self.modele(x - dernier) + dernier
 
     return (PrevisionNormalisee,)
 
@@ -789,9 +791,11 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. Sans normalisation par fenetre, aucun reseau ne bat la naive (1.77 a 2.18 degre contre 1.269). Avec la normalisation, ils la battent tous (1.175 a 1.2 degre). Le pretraitement compte donc plus que l'architecture. Les trois reseaux sont tres proches une fois normalises.
+
+    2. Le meilleur modele est la regression Ridge avec 1.146 degre. Elle a 2328 parametres et s'entraine en 0.02 s. Les reseaux ont entre 18712 et 85656 parametres et mettent de 12 a 130 s, pour un resultat un peu moins bon.
+
+    3. Non, le Transformer (PatchTST) n'est pas meilleur ici. Il est proche du TCN avec normalisation et le pire sans. Il pourrait prendre l'avantage avec beaucoup plus de donnees, un horizon plus long et plusieurs series a apprendre en meme temps.
     """)
     return
 
