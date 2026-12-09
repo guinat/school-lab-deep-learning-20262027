@@ -922,15 +922,24 @@ def _(mo):
     return
 
 
-@app.function
-def erreur_reconstruction(modele, X):
-    """Une erreur quadratique moyenne par fenêtre : tableau numpy de forme (N,)."""
-    # TODO 7
-    raise NotImplementedError("À compléter")
+@app.cell
+def _(torch):
+    def erreur_reconstruction(modele, X):
+        """Une erreur quadratique moyenne par fenêtre : tableau numpy de forme (N,)."""
+        # TODO 7
+        poids = next(modele.parameters(), None)
+        appareil = poids.device if poids is not None else "cpu"
+        X = torch.as_tensor(X, dtype=torch.float32).to(appareil)
+        with torch.no_grad():
+            reconstruction = modele(X)
+        erreur = ((X - reconstruction) ** 2).mean(dim=(1, 2))
+        return erreur.cpu().numpy()
+
+    return (erreur_reconstruction,)
 
 
 @app.cell(hide_code=True)
-def _(mo, tests, tp):
+def _(erreur_reconstruction, mo, tests, tp):
     ok_todo7, _affichage = tp.verifier(tests.tests_erreur(erreur_reconstruction), mo)
     _affichage
     return (ok_todo7,)
@@ -952,15 +961,24 @@ def _(mo):
     return
 
 
-@app.function
-def precision_rappel(scores, etiquettes, seuil):
-    """Renvoie (precision, rappel) pour les alertes scores > seuil."""
-    # TODO 8
-    raise NotImplementedError("À compléter")
+@app.cell
+def _(np):
+    def precision_rappel(scores, etiquettes, seuil):
+        """Renvoie (precision, rappel) pour les alertes scores > seuil."""
+        # TODO 8
+        alertes = scores > seuil
+        vrais_positifs = np.sum(alertes & (etiquettes == 1))
+        n_alertes = np.sum(alertes)
+        n_anomalies = np.sum(etiquettes == 1)
+        precision = vrais_positifs / n_alertes if n_alertes > 0 else 0.0
+        rappel = vrais_positifs / n_anomalies if n_anomalies > 0 else 0.0
+        return precision, rappel
+
+    return (precision_rappel,)
 
 
 @app.cell(hide_code=True)
-def _(mo, tests, tp):
+def _(mo, precision_rappel, tests, tp):
     ok_todo8, _affichage = tp.verifier(tests.tests_precision_rappel(precision_rappel), mo)
     _affichage
     return (ok_todo8,)
@@ -984,11 +1002,13 @@ def _(
     A_tr,
     A_va,
     autoencodeur,
+    erreur_reconstruction,
     mo,
     np,
     ok_todo7,
     ok_todo8,
     plt,
+    precision_rappel,
     tp,
     y_anomalie,
 ):
@@ -1045,6 +1065,7 @@ def _(
     np,
     ok_todo8,
     plt,
+    precision_rappel,
     scores_anomalie,
     scores_validation,
     seuil_centile,
@@ -1219,7 +1240,15 @@ def _(mo):
 
 
 @app.cell
-def _(AutoencodeurConv, bouton_skab, mo, np, ok_todo7, tp):
+def _(
+    AutoencodeurConv,
+    bouton_skab,
+    erreur_reconstruction,
+    mo,
+    np,
+    ok_todo7,
+    tp,
+):
     tp.bloquer_si(not ok_todo7, mo, "Terminez le TODO 7 d'abord.")
     mo.stop(not tp.lance(bouton_skab), mo.md("Cliquez pour lancer (téléchargement de 4 Mo, puis environ 1 minute)."))
     skab = tp.charger_skab(progression=lambda it: mo.status.progress_bar(it, title="Téléchargement de SKAB"))
