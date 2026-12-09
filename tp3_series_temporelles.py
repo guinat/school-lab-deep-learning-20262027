@@ -1157,7 +1157,11 @@ def _(mo):
        cas, que faudrait-il prévoir pour un système qui reste en service plusieurs mois ?
     3. Quels types d'anomalies injectées sont les plus difficiles à détecter, et pourquoi ?
 
-    ...
+    Reponses :
+
+    1. Si une panne coute 50 fois plus cher, je prends un seuil bas : le centile 50. On a beaucoup de fausses alertes (68) mais on rate peu d'anomalies (rappel 77%). Avec deux alertes par semaine, on a environ 34 alertes sur le test. Je monte le seuil au centile 80. On a 29 alertes mais le rappel tombe a 33%.
+    2. Non. Sur le test, le cout est deux fois plus eleve que sur la validation (1536 contre 728) car on rate plus d'anomalies. Les scores moyens sont proches mais les scores hauts sont plus faibles sur le test. Il faudrait recalculer le seuil regulierement et reentrainer le modele.
+    3. Les capteurs figes sont les plus durs a detecter. Le capteur garde une valeur normale donc l'autoencodeur le reconstruit bien. Les pics courts sont aussi dilues dans la fenetre de 48 heures. Les derives sont les plus faciles car elles durent longtemps.
     """)
     return
 
