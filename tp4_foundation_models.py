@@ -499,7 +499,8 @@ def _(np, similarite_cosinus):
     def rechercher(emb_requete, emb_corpus, k=5):
         """Indices des k éléments du corpus les plus proches de la requête (similarité cosinus décroissante)."""
         # TODO 3
-        raise NotImplementedError("À compléter")
+        similarites = similarite_cosinus(emb_requete[None, :], emb_corpus)[0]
+        return np.argsort(-similarites)[:k]
     return (rechercher,)
 
 
@@ -575,7 +576,8 @@ def _(np):
     def precision_a_k(indices, pertinents, k):
         """Proportion d'images pertinentes parmi les k premiers résultats."""
         # TODO 4
-        raise NotImplementedError("À compléter")
+        premiers = np.asarray(indices[:k])
+        return float(np.asarray(pertinents)[premiers].mean())
     return (precision_a_k,)
 
 
@@ -675,7 +677,9 @@ def _(mo):
     Laquelle retrouve le *contenu* (ce que font les personnes, ce qu'elles portent) ? Comparez la précision
     des différentes requêtes : lesquelles réussissent, lesquelles échouent, et comment l'expliquez-vous ?
 
-    ...
+    La methode classique compare seulement les couleurs de l'image. Deux images avec les memes couleurs (ciel bleu, gilet orange) sont jugees proches meme si la scene n'a rien a voir. CLIP compare le sens de l'image : il retrouve des personnes qui font la meme chose et portent les memes equipements. Sur les 200 images de test, les classes en commun entre la requete et ses 5 resultats sont plus nombreuses avec CLIP (indice de Jaccard moyen 0.67 contre 0.53 pour les couleurs).
+
+    Precision a 10 : casque 1.0 (hasard 0.77), gilet 1.0 (hasard 0.82), gants 0.8 (hasard 0.65), lunettes 0.7 (hasard 0.47). Ces requetes marchent bien car ce sont des objets visibles et souvent decrits dans les legendes du web. "a person without a helmet" echoue avec 0.2, moins que le hasard (0.46). CLIP comprend mal la negation : il voit le mot "helmet" et ramene des images avec des casques. Les petits objets comme les lunettes et les gants sont aussi plus difficiles a voir dans une grande image.
     """)
     return
 
