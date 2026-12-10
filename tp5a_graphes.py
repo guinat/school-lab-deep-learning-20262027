@@ -228,7 +228,7 @@ def _(mo):
     **Votre réponse :** laquelle des deux informations est la plus utile ici, le contenu ou les liens ?
     Reliez-le au pourcentage de citations entre articles du même thème affiché plus haut.
 
-    ...
+    Ici les liens sont plus utiles : la propagation d'etiquettes fait 72.9% contre 59.2% pour la regression logistique sur les mots. C'est logique car 81% des citations relient deux articles du meme theme : un article a presque toujours le meme theme que ses voisins. Avec les mots seuls, le modele n'a que 140 exemples pour apprendre a partir de 1433 mots, c'est trop peu.
     """)
     return
 
