@@ -721,7 +721,8 @@ def _(mo):
 def bruiter(x0, t, alphas_cumules, bruit):
     """Saute directement à l'étape t du bruitage : x_t = racine(ac) x0 + racine(1 - ac) bruit."""
     # TODO 5
-    raise NotImplementedError("À compléter")
+    coef = alphas_cumules[t].reshape(-1, *[1] * (x0.dim() - 1))
+    return coef.sqrt() * x0 + (1 - coef).sqrt() * bruit
 
 
 @app.cell(hide_code=True)
@@ -857,7 +858,10 @@ def _(mo):
 def etape_debruitage(x_t, t, bruit_predit, betas, alphas, alphas_cumules, z):
     """Calcule x_(t-1) à partir de x_t et du bruit prédit. z : bruit frais, ignoré quand t == 0."""
     # TODO 6
-    raise NotImplementedError("À compléter")
+    moyenne = (x_t - betas[t] / (1 - alphas_cumules[t]).sqrt() * bruit_predit) / alphas[t].sqrt()
+    if t == 0:
+        return moyenne
+    return moyenne + betas[t].sqrt() * z
 
 
 @app.cell(hide_code=True)
@@ -913,7 +917,9 @@ def _(mo):
     qui suivent la même forme ? Que se passe-t-il si vous supprimez le bruit frais $z$ dans votre TODO 6
     (essayez, puis remettez-le) ?
 
-    ...
+    Ce sont de nouveaux points. Ils suivent la forme des deux lunes mais ne tombent pas sur les points d'entrainement : la distance moyenne au point d'entrainement le plus proche est de 0.06, alors que deux points d'entrainement voisins sont a 0.02. Le modele a appris la forme, pas une liste de points.
+
+    Sans le bruit frais z, les points ne dessinent plus la forme. Ils se regroupent en un petit tas au milieu (ecart type 0.11 et 0.22 au lieu de 1.05 et 0.58). A chaque etape le modele va vers la moyenne des points possibles, donc tout se resserre. Le bruit z garde de la diversite et permet de couvrir toute la forme.
     """)
     return
 
