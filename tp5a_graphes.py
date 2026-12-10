@@ -474,9 +474,9 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. Le GCN fait 81.7% en moyenne (de 81.5% a 82.0%), contre 72.9% pour la propagation d'etiquettes et 59.2% pour la regression logistique (et 56.6% pour le MLP). On gagne environ 9 points sur la meilleure baseline. Les liens donnent le theme des voisins et les mots aident a trancher quand un article a peu de voisins ou des voisins de themes differents.
+    2. Non, pas vraiment : GAT fait 81.4% (de 80.9% a 82.4%), c'est pareil que le GCN a l'ecart entre essais pres, et il est 2.5 fois plus lent (73.6 s contre 29.8 s). Sur Cora 81% des voisins ont le meme theme, donc une moyenne simple suffit. L'attention serait utile dans un graphe ou beaucoup de liens relient des noeuds differents ou sont du bruit : par exemple un reseau social ou les amis n'ont pas tous les memes centres d'interet, ou un graphe de transactions ou un fraudeur est relie a beaucoup de clients normaux.
+    3. 1 couche : 68.1%, 2 couches : 81.5%, 4 couches : 64.6%, 8 couches : 31.8%. Avec 1 couche le noeud ne voit que ses voisins directs (degre moyen 3.9, donc peu d'information) et il n'y a pas de couche cachee non lineaire. Avec 8 couches le score s'effondre : apres beaucoup de moyennes tous les noeuds ont presque la meme representation (sur-lissage, comme dans la demo de l'etape 1), et un reseau profond sans connexions residuelles est dur a entrainer (gradients qui s'evanouissent, dropout a chaque couche). Avant de conclure il faudrait lancer plusieurs essais par profondeur avec des graines differentes et regarder la moyenne et l'ecart, comme pour la comparaison MLP, GCN, GAT.
     """)
     return
 
