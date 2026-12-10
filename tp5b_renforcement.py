@@ -240,7 +240,7 @@ def _(mo):
     **Votre réponse :** à partir de quelle valeur de `k` la règle atteint-elle le score maximal ? Qu'a-t-il fallu
     **savoir** sur le problème pour écrire cette règle ? Gardez votre réponse en tête : elle servira à l'étape 7.
 
-    ...
+    Avec k = 0 la regle fait 44. Des k = 0.02 la regle atteint 500 sur les 20 episodes (k = 0.01 donne 87), et elle reste a 500 jusqu'a k = 0.6 environ. Au dela elle baisse un peu (483 pour k = 0.8, 462 pour k = 1). Pour ecrire cette regle il a fallu savoir quel nombre de l'etat est l'angle, que pousser du cote ou le mat penche le redresse, et qu'il faut anticiper avec la vitesse angulaire. C'est de la physique du pendule inverse, plus un reglage de k.
     """)
     return
 
@@ -295,8 +295,9 @@ def _(mo):
 def _(np):
     def choisir_action(q_valeurs, epsilon, rng):
         """Politique epsilon-gloutonne. Renvoie le numéro (int) de l'action choisie."""
-        # TODO 1
-        raise NotImplementedError("À compléter")
+        if rng.random() < epsilon:
+            return int(rng.integers(len(q_valeurs)))
+        return int(np.argmax(q_valeurs))
     return (choisir_action,)
 
 
@@ -333,8 +334,8 @@ def _(mo):
 def _(np):
     def mise_a_jour_q(Q, etat, action, recompense, etat_suivant, termine, alpha, gamma):
         """Applique une étape de Q-learning à la table Q (modifiée sur place)."""
-        # TODO 2
-        raise NotImplementedError("À compléter")
+        cible = recompense if termine else recompense + gamma * np.max(Q[etat_suivant])
+        Q[etat][action] += alpha * (cible - Q[etat][action])
     return (mise_a_jour_q,)
 
 
@@ -488,7 +489,9 @@ def _(mo):
     3. Avec ce découpage, la table a 2 304 états. Combien en aurait-elle si l'état comptait 20 nombres découpés
        chacun en 8 intervalles ? Et si l'état était une image ? Concluez sur la limite de l'approche.
 
-    ...
+    1. Oui, la table fait 145 en moyenne (127, 135 et 173 selon l'essai), bien mieux que le hasard (22) et que la regle simple (44). Mais elle reste tres loin de la regle avec anticipation (500). Les reglages comptent aussi : avec gamma = 0.5 l'essai tombe a 67 (l'agent ne voit que quelques pas devant lui), avec alpha = 0.01 il fait 27 (il apprend trop lentement) et avec alpha = 0.5 il fait 185.
+    2. L'ecart est grand : de 127 a 173, soit environ 30% d'ecart juste a cause du hasard. Un seul essai ne suffit donc pas pour juger une methode. Les courbes montent puis redescendent aussi pendant l'entrainement. Et seulement 13% des 2304 etats ont ete visites au moins une fois.
+    3. 8^20 soit environ 10^18 etats : impossible a stocker et surtout a visiter. Pour une image (par exemple 84 x 84 pixels avec 256 niveaux) c'est 256^7056 etats, autant dire infini, et deux images presque pareilles seraient deux cases differentes. La table ne generalise pas d'une case a sa voisine : elle ne marche que pour de tres petits etats. Il faut une fonction qui generalise, comme un reseau de neurones.
     """)
     return
 
@@ -560,8 +563,7 @@ def _(mo):
 @app.function
 def cibles_dqn(recompenses, q_suivants, termines, gamma):
     """Cibles de régression de DQN, une par transition, sans gradient."""
-    # TODO 3
-    raise NotImplementedError("À compléter")
+    return (recompenses + gamma * (1 - termines) * q_suivants.max(dim=1).values).detach()
 
 
 @app.cell(hide_code=True)
@@ -711,7 +713,9 @@ def _(mo):
     3. Si vous n'aviez lancé qu'un seul essai, qu'auriez-vous conclu ? Que faut-il exiger d'un résultat publié
        en apprentissage par renforcement ?
 
-    ...
+    1. Non, les courbes ne montent pas regulierement, elles montent et descendent beaucoup. Essai 1 : 173 au debut, chute a 105, reste vers 130-160, puis monte a 309 a la fin. Essai 2 : monte a 175, s'effondre a 37 vers 12 500 pas, remonte jusqu'a 425 a 27 500 pas puis retombe a 208 a la fin. Essai 3 : 247 au debut, descend a 101, puis remonte jusqu'a 500 a la fin. Le reseau peut oublier ce qu'il savait faire.
+    2. A 20 000 pas : 135, 138 et 130. A 25 000 pas : 267, 144 et 307. Le score depend beaucoup du moment ou on s'arrete, et le dernier reseau n'est pas forcement le meilleur (essai 2 : 425 puis 208). On garde donc le meilleur reseau evalue, comme l'early stopping en supervise. On mesure ensuite sur d'autres episodes car le meilleur a ete choisi sur ces 5 episodes : son score est trop optimiste (on a pu choisir un coup de chance). C'est comme separer validation et test. Par exemple l'essai 2 avait 425 sur les episodes de choix mais 391 sur d'autres episodes.
+    3. Avec seulement l'essai 2 (dernier reseau a 185) j'aurais conclu que DQN fait a peine mieux que la table. Avec seulement l'essai 3 (500) j'aurais conclu qu'il resout parfaitement le probleme. Il faut exiger plusieurs graines (au moins 3 a 5, souvent 10), la moyenne et l'ecart entre essais, les courbes avec une bande, une evaluation sur des episodes separes, et le meme budget d'interactions pour toutes les methodes comparees.
     """)
     return
 
@@ -875,7 +879,9 @@ def _(mo):
     3. Une des lignes du tableau n'a demandé aucune interaction et aucun entraînement. Pourquoi ne s'en
        contente-t-on pas toujours ?
 
-    ...
+    1. Score final : regle avec anticipation (500) et PPO (500 sur les 3 essais) en premier, puis DQN meilleur reseau (409 en moyenne, de 335 a 500), DQN dernier reseau (340, de 185 a 500), table (145), regle simple (44) et hasard (22). Regularite : PPO est le plus regulier (500, 500, 500), puis la table (127 a 173), et DQN est le moins regulier (185 a 500). Interactions : les regles n'en demandent aucune, PPO et DQN 30 000 pas (PPO depasse deja 480 vers 25 000 pas), la table 60 000 pas pour un moins bon score. En temps, la table prend 1 s, PPO 27 s et DQN 78 s par essai.
+    2. Non. Les deux tiennent le mat les 500 pas, mais le chariot de DQN part vers la droite : sa position va de -0.13 a 1.58 et finit a 1.28, pas loin du bord du rail (2.4). Le chariot de PPO reste pres du centre (entre -0.30 et 0.01). La recompense ne demandait pas de rester au centre : +1 par pas tant que le mat tient et que le chariot ne sort pas. DQN a de la chance que l'episode s'arrete a 500 pas.
+    3. Parce qu'il faut connaitre la physique du probleme et avoir quelqu'un capable d'ecrire et de regler la regle. Sur CartPole c'est facile, mais pour un systeme complexe (beaucoup de variables, une image en entree, une dynamique mal connue) personne ne sait ecrire la regle. L'apprentissage par renforcement la trouve seul a partir de la recompense. Par contre, quand une regle simple existe et marche, il vaut mieux la garder : elle est gratuite, explicable et sure.
     """)
     return
 
@@ -968,7 +974,7 @@ def _(mo):
     (indice : que sait la règle d'une ligne ?). Quel risque prend-on quand on modifie la récompense pour
     guider l'agent ?
 
-    ...
+    Ici PPO n'a jamais atteint le sommet en 153 episodes, donc il reste a -200, alors que la regle d'une ligne arrive en 101 pas. La regle sait qu'il faut prendre de l'elan. On peut donc ajouter a la recompense un bonus quand la vitesse augmente (par exemple proportionnel a la valeur absolue de la vitesse) ou quand la voiture monte plus haut que sa meilleure position. L'agent a alors un signal a chaque pas. Le risque est que l'agent optimise le bonus au lieu du vrai but : par exemple se balancer sans fin dans la vallee pour gagner le bonus de vitesse sans jamais aller au sommet. L'agent optimise ce qu'on a ecrit, pas ce qu'on voulait. Il faut verifier le comportement obtenu avec la vraie recompense.
     """)
     return
 
@@ -987,13 +993,13 @@ def _(mo):
     | Rubrique | Votre réponse |
     |---|---|
     | Problème | Maintenir un système en équilibre par une suite de décisions |
-    | Baselines sans apprentissage et leurs scores | ... |
-    | Baseline classique (table) et son score | ... |
-    | Méthode profonde retenue et pourquoi | ... |
-    | Régularité d'un essai à l'autre | ... |
-    | Le deep learning est-il justifié sur CartPole ? | ... |
-    | Dans quelle situation le serait-il clairement ? | ... |
-    | Trois questions à poser avant de proposer du renforcement à un client | ... |
+    | Baselines sans apprentissage et leurs scores | hasard : 22, regle pousser du cote ou le mat penche : 44, regle avec anticipation (k = 0.25) : 500 |
+    | Baseline classique (table) et son score | Q-learning tabulaire : 145 en moyenne (de 127 a 173), avec 60 000 pas et environ 1 s d'entrainement |
+    | Méthode profonde retenue et pourquoi | PPO avec Stable-Baselines3 : 500 sur les 3 essais avec 30 000 pas en 27 s, tres regulier, et peu de code grace a une bibliotheque eprouvee. DQN est plus instable et plus lent (78 s) |
+    | Régularité d'un essai à l'autre | PPO : 500, 500, 500. DQN : 185 a 500 pour le dernier reseau, 335 a 500 pour le meilleur. Table : 127 a 173 |
+    | Le deep learning est-il justifié sur CartPole ? | non : une regle d'une ligne fait 500 sans aucun entrainement, et elle est explicable et sure. Ici c'est seulement un exercice |
+    | Dans quelle situation le serait-il clairement ? | quand on ne sait pas ecrire la regle : etat grand ou image (jeux Atari a partir des pixels), dynamique complexe ou mal connue, beaucoup d'actions, et avec un simulateur fiable (robotique, pilotage d'un procede, gestion d'energie) |
+    | Trois questions à poser avant de proposer du renforcement à un client | 1. Avez-vous un simulateur fiable, et quel ecart avec la realite ? 2. Peut-on ecrire une recompense claire et frequente qui mesure vraiment l'objectif ? 3. Existe-t-il deja une regle ou un regulateur (PID) qui marche, et quel gain attendez-vous par rapport a lui ? |
 
     ### Bilan de la journée
 
