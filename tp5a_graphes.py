@@ -261,8 +261,9 @@ def _(mo):
 def _(torch):
     def normaliser_adjacence(A):
         """A : (N, N) à valeurs 0/1. Renvoie D^(-1/2) (A + I) D^(-1/2), sans modifier A."""
-        # TODO 1
-        raise NotImplementedError("À compléter")
+        a_tilde = A + torch.eye(A.shape[0], dtype=A.dtype)
+        d = a_tilde.sum(dim=1)
+        return a_tilde / (d.sqrt()[:, None] * d.sqrt()[None, :])
     return (normaliser_adjacence,)
 
 
@@ -293,8 +294,7 @@ def _(nn):
 
         def forward(self, x, A_norm):  # x : (N, entree), A_norm : (N, N)
             """Chaque nœud transforme ses caractéristiques, puis agrège celles de ses voisins."""
-            # TODO 2
-            raise NotImplementedError("À compléter")
+            return A_norm @ self.lineaire(x)
     return (CoucheGCN,)
 
 
