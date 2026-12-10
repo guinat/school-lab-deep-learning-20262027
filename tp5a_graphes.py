@@ -516,8 +516,11 @@ def _(mo):
 def _(np):
     def recommander(embeddings, noeud, k, deja_lies):
         """Indices des k nœuds les plus similaires à `noeud`, hors lui-même et hors `deja_lies`."""
-        # TODO 3
-        raise NotImplementedError("À compléter")
+        normes = np.linalg.norm(embeddings, axis=1)
+        sim = embeddings @ embeddings[noeud] / (normes * normes[noeud] + 1e-12)
+        sim[noeud] = -np.inf
+        sim[list(deja_lies)] = -np.inf
+        return np.argsort(-sim)[:k]
     return (recommander,)
 
 
@@ -592,7 +595,9 @@ def _(mo):
     3. Transposez à un site de commerce en ligne : que seraient les nœuds, les arêtes, les caractéristiques, et
        qu'est-ce qu'une « citation cachée » ?
 
-    ...
+    1. Non, je pensais que la couche cachee du GCN entraine gagnerait. C'est l'inverse : le meilleur est les mots propages deux fois, avec 52.4% des citations retrouvees, sans aucun entrainement. Ensuite viennent les lignes d'adjacence (40.0%), les mots seuls (25.4%) et le GCN entraine (17.0%). Tous sont tres au dessus du hasard (0.7%).
+    2. Le GCN a ete entraine a separer 7 themes. Sa couche cachee (64 dimensions) ne garde que l'information utile pour trouver le theme, et tous les articles d'un meme theme se retrouvent proches. Il ne sait donc pas dire lequel des centaines d'articles du meme theme est cite. Pour retrouver une citation precise il faut des details fins (mots precis, voisins exacts), que l'entrainement sur les themes a jetes.
+    3. Les noeuds seraient les clients et les produits, les aretes les achats, clics ou mises au panier (ou deux produits achetes ensemble). Les caracteristiques seraient la description, la categorie, le prix et la marque pour les produits, et l'historique pour les clients. Une citation cachee serait un achat recent qu'on retire des donnees (par exemple le dernier mois) pour verifier si le systeme l'aurait recommande.
     """)
     return
 
