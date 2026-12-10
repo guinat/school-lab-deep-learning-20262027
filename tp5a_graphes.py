@@ -629,11 +629,11 @@ def _(mo):
     mo.md(r"""
     | Rubrique | Classer des articles avec 140 étiquettes | Recommander des citations |
     |---|---|---|
-    | Baselines classiques et leurs scores | ... | ... |
-    | Méthode retenue et pourquoi | ... | ... |
-    | Score obtenu | ... | ... |
-    | Le deep learning est-il justifié ? | ... | ... |
-    | Limite principale pour un graphe industriel (millions de nœuds, nouveaux nœuds chaque jour) | ... | ... |
+    | Baselines classiques et leurs scores | regression logistique sur les mots : 59.2%, propagation d'etiquettes sur les liens : 72.9% | mots seuls : 25.4%, lignes d'adjacence : 40.0% des citations cachees retrouvees dans le top 20 |
+    | Méthode retenue et pourquoi | GCN a 2 couches : il utilise les mots et les liens, il a le meilleur score et il est rapide (30 s). GAT ne fait pas mieux et est plus lent | mots propages deux fois (AAX) : meilleur score et aucun entrainement, donc ne coute presque rien |
+    | Score obtenu | 81.7% en moyenne sur 3 essais (de 81.5% a 82.0%) | 52.4% des citations cachees retrouvees dans les 20 premieres suggestions |
+    | Le deep learning est-il justifié ? | oui : 9 points de plus que la meilleure baseline avec un petit modele rapide a entrainer | non pour l'instant : le GCN entraine sur les themes fait 17.0%, moins bien que les baselines. Il faudrait l'entrainer directement sur la recommandation et verifier qu'il bat 52.4% |
+    | Limite principale pour un graphe industriel (millions de nœuds, nouveaux nœuds chaque jour) | la matrice N x N ne tient pas en memoire et le GCN doit recalculer tout le graphe pour un nouveau noeud. Il faudrait GraphSAGE avec un echantillon de voisins et des mini-lots | il faut recalculer AAX quand le graphe change, comparer un noeud a tous les autres coute cher (il faut une recherche approchee des plus proches voisins), et un nouveau noeud sans liens n'a que ses mots (demarrage a froid) |
 
     ### Pour aller plus loin (si vous avez terminé)
 
