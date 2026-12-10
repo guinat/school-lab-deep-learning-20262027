@@ -371,7 +371,7 @@ def _():
     def formes():
         """Vos réponses : un tuple par question."""
         # TODO 1
-        raise NotImplementedError("À compléter")
+        return {"a": (8, 8), "b": (1797, 64), "c": (8, 8), "d": (1797,), "e": (1797, 1, 8, 8)}
     return (formes,)
 
 
@@ -425,7 +425,10 @@ def _(np):
     def normaliser(X_train, X):
         """Centre et réduit chaque colonne de X avec la moyenne et l'écart-type de X_train."""
         # TODO 2
-        raise NotImplementedError("À compléter")
+        moyenne = X_train.mean(axis=0)
+        ecart = X_train.std(axis=0)
+        ecart = np.where(ecart == 0, 1, ecart)
+        return (X - moyenne) / ecart
     return (normaliser,)
 
 
