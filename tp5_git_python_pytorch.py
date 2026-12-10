@@ -333,7 +333,13 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    ...
+    Les donnees et les poids sont de gros fichiers (souvent plus de 100 Mo, donc refuses par GitHub) et ils
+    alourdissent l'historique pour toujours, meme si on les supprime apres. `.venv/` depend de l'ordinateur et
+    du systeme, et on peut le recreer. Git sert surtout pour du code et du texte qui changent ligne par ligne.
+
+    Un autre membre les obtient autrement : `uv sync` recree `.venv/` avec les versions de `uv.lock`, les
+    donnees se telechargent avec `verifier_installation.py --donnees` (ou depuis Kaggle), et les poids se
+    retrouvent en relancant l'entrainement ou en les partageant par un lien (Drive, release GitHub).
     """)
     return
 
