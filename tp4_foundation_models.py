@@ -232,7 +232,9 @@ def _(np):
     def similarite_cosinus(A, B):
         """A : (n, d), B : (m, d) -> tableau (n, m) des similarités cosinus."""
         # TODO 1
-        raise NotImplementedError("À compléter")
+        A_norm = A / np.linalg.norm(A, axis=1, keepdims=True)
+        B_norm = B / np.linalg.norm(B, axis=1, keepdims=True)
+        return A_norm @ B_norm.T
     return (similarite_cosinus,)
 
 
@@ -263,7 +265,10 @@ def _(np, similarite_cosinus):
     def classer_zero_shot(emb_images, emb_textes, temperature=100):
         """Probabilité de chaque classe pour chaque image : softmax(temperature x cosinus)."""
         # TODO 2
-        raise NotImplementedError("À compléter")
+        logits = temperature * similarite_cosinus(emb_images, emb_textes)
+        logits = logits - logits.max(axis=1, keepdims=True)
+        exp = np.exp(logits)
+        return exp / exp.sum(axis=1, keepdims=True)
     return (classer_zero_shot,)
 
 
@@ -307,7 +312,7 @@ def _(mo):
 
 @app.cell(hide_code=True)
 def _(mo):
-    prompts = mo.ui.text_area(value="helmet\ngloves\nvest\nboots\ngoggles", rows=5, full_width=True, label="Une phrase par classe")
+    prompts = mo.ui.text_area(value="a photo of a hard hat\na photo of work gloves\na photo of a high-visibility safety vest\na photo of safety boots\na photo of safety goggles", rows=5, full_width=True, label="Une phrase par classe")
     prompts
     return (prompts,)
 
@@ -365,13 +370,19 @@ def _(mo):
 
     | Formulation | Accuracy sur les vignettes de réglage |
     |---|---|
-    | mots seuls, en anglais | |
-    | « a photo of a ... » | |
-    | descriptions précises | |
-    | en français | |
+    | mots seuls, en anglais | 86.9% |
+    | « a photo of a ... » | 88.9% |
+    | descriptions précises | 90.5% |
+    | en français | 88.1% (mots seuls), 84.1% (phrases) |
 
     Formulation retenue : ... Accuracy sur les vignettes mises de côté : ... Diffère-t-elle de l'accuracy de
     réglage ? Pour quelles raisons pourrait-elle en différer ?
+
+    Reponses :
+
+    La meilleure formulation est la description precise ("a photo of a hard hat", "a photo of a high-visibility safety vest", etc.) avec 90.5%. Le modele et les images ne changent pas, seul l'embedding du texte change. CLIP a appris sur des legendes du web, donc une phrase qui ressemble a une vraie legende tombe plus pres des bonnes images. En francais c'est un peu moins bien car CLIP a vu surtout de l'anglais. La classe la plus dure est goggles (environ 60%).
+
+    Formulation retenue : descriptions precises. Accuracy sur les vignettes mises de cote : 92.0%. C'est un peu plus que sur le reglage (90.5%). La difference vient du hasard du decoupage : on a environ 250 images par moitie, donc quelques images de plus ou de moins bien classees changent le score de 1 ou 2 points. En general le score mis de cote est plutot plus bas, car on a choisi les phrases pour la moitie de reglage.
     """)
     return
 
@@ -458,9 +469,9 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
-    3. ...
+    1. Oui. Avec 1 exemple par classe la sonde fait 82.3%, moins que le zero-shot (92.0%). A partir de 2 exemples par classe elle le depasse (93.4%), et elle monte a 98.3% avec 20 exemples.
+    2. La sonde lineaire est beaucoup meilleure a nombre d'exemples egal : 82.3% contre 33.9% avec 1 exemple, 98.3% contre 75.3% avec 20 exemples. L'ecart se reduit (de 48 points a 23 points) mais il reste grand.
+    3. Quand on n'a aucune image annotee et pas le temps d'en faire. Par exemple un nouveau produit a reperer dans un catalogue, ou un moteur de recherche ou les utilisateurs tapent des requetes qu'on ne connait pas a l'avance.
     """)
     return
 
