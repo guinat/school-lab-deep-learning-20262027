@@ -1068,7 +1068,13 @@ def _(mo):
     et ce qui ne se compare pas. Dans quel cas partiriez-vous d'un foundation model, dans quel cas d'un modèle
     spécialisé ?
 
-    ...
+    Images annotees : le YOLO du TD 2 a eu besoin de 700 images annotees avec des boites. CLIP n'en a eu besoin d'aucune en zero-shot, et 2 exemples par classe suffisent a la sonde lineaire pour faire mieux (93.4%).
+
+    Temps de calcul : le YOLO a demande environ 45 min d'entrainement sur CPU. Avec CLIP on a un premier resultat en quelques secondes (encoder les images puis un produit matriciel).
+
+    Qualite : CLIP fait 92% en zero-shot sur les vignettes. Le YOLO fait 88% de precision et 66% de rappel sur les casques, mais son mAP@0.5 tombe a 0.45 sur no_helmet. Ces chiffres ne se comparent pas directement : le YOLO doit trouver et placer 11 classes dans toute l'image, alors que CLIP nomme seulement 5 classes sur un objet deja decoupe. Ce qui se compare vraiment, c'est le cout d'annotation et le temps avant un premier resultat. La qualite non.
+
+    Je partirais d'un foundation model quand on a peu ou pas de donnees annotees, des classes qui changent souvent ou des requetes libres, et pour faire un premier prototype vite. Je partirais d'un modele specialise quand il faut localiser des objets, detecter des absences ou des petits objets, tourner en temps reel, et qu'on peut payer l'annotation.
     """)
     return
 
