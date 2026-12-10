@@ -1039,13 +1039,13 @@ def _(mo):
     | Rubrique | Votre réponse |
     |---|---|
     | Problème métier | Retrouver dans une banque d'images de chantier les situations décrites par un responsable sécurité |
-    | Baseline classique et son score | ... |
-    | Modèle retenu et pourquoi | ... |
-    | Métrique principale et score obtenu | ... |
-    | Coût (annotation, entraînement, inférence, matériel) | ... |
-    | Principaux cas d'échec | ... |
-    | Le foundation model est-il justifié ici ? | ... |
-    | Déployable en l'état ? Sinon, que manque-t-il ? | ... |
+    | Baseline classique et son score | Pas de baseline classique pour chercher par le texte, sauf le hasard : precision a 10 moyenne de 0.63 sur les 5 requetes. Pour chercher par l'image, les histogrammes de couleur donnent un indice de Jaccard de 0.53 contre 0.67 pour CLIP |
+    | Modèle retenu et pourquoi | CLIP ViT-B/32. Il met le texte et les images dans le meme espace, donc on peut chercher avec une phrase sans rien annoter ni entrainer |
+    | Métrique principale et score obtenu | Precision a 10. Moyenne 0.74 sur les 5 requetes (1.0 casque, 1.0 gilet, 0.8 gants, 0.7 lunettes, 0.2 sans casque) |
+    | Coût (annotation, entraînement, inférence, matériel) | Aucune annotation et aucun entrainement. Encoder une image prend environ 24 ms sur CPU, donc 500 images en environ 12 s, une seule fois. Une requete prend environ 35 ms. Le modele fait 600 Mo, un CPU suffit |
+    | Principaux cas d'échec | La negation ("without a helmet" fait 0.2, moins que le hasard). Les petits objets comme les lunettes et les gants. Les requetes en francais marchent moins bien |
+    | Le foundation model est-il justifié ici ? | Oui. Les requetes sont libres et ne sont pas connues a l'avance, on ne peut pas annoter toutes les notions possibles. CLIP marche tout de suite sans donnees |
+    | Déployable en l'état ? Sinon, que manque-t-il ? | Non. Les requetes sur une absence d'equipement echouent alors que c'est le plus important pour la securite. Il faudrait evaluer sur plus de requetes, combiner avec un detecteur comme le YOLO du TD 2 pour les absences, et garder une verification humaine |
     """)
     return
 
