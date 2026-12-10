@@ -651,11 +651,14 @@ def _(mo):
 def _(Classifieur, torch):
     def sauver(modele, chemin):
         # TODO 6
-        raise NotImplementedError("À compléter")
+        torch.save(modele.state_dict(), chemin)
 
     def recharger(chemin):
         # TODO 6
-        raise NotImplementedError("À compléter")
+        modele = Classifieur()
+        modele.load_state_dict(torch.load(chemin))
+        modele.eval()
+        return modele
     return recharger, sauver
 
 
@@ -701,8 +704,11 @@ def _(mo):
     mo.md(r"""
     **Votre réponse :**
 
-    1. ...
-    2. ...
+    1. `nn.Linear` traite tous les axes sauf le dernier comme des axes de lot. Le lot (32, 8, 8) est vu comme
+       32 x 8 = 256 lignes de 8 valeurs, d'ou le 256x8. Le `64x32` est la matrice des poids de la premiere
+       couche : 64 entrees, 32 neurones caches. On ne peut pas multiplier car 8 n'est pas egal a 64.
+    2. Il faut aplatir chaque image en un vecteur de 64 valeurs : `x = x.reshape(len(x), -1)`, ce qui donne
+       une forme (32, 64).
     """)
     return
 
