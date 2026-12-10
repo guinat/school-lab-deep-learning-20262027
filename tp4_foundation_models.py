@@ -1000,7 +1000,9 @@ def _(mo):
     **Votre réponse :** comparez $g = 0$, $g = 2$ et $g = 5$ pour la même classe. Que gagne-t-on et que
     perd-on quand $g$ augmente ? Les 12 images sont-elles identiques ? D'où vient leur diversité ?
 
-    ...
+    Avec g = 0 la condition est ignoree : on obtient des vetements au hasard (sacs, robes, hauts) et aucune basket. Avec g = 2 on a 12 baskets bien reconnaissables et encore un peu differentes (forme, couleur, details). Avec g = 5 ce sont toujours des baskets mais elles se ressemblent beaucoup et sont plus sombres et moins detaillees.
+
+    Quand g augmente, on gagne en respect de la condition mais on perd en diversite : l'ecart entre les images passe de 0.36 (g = 0) a 0.15 (g = 2) puis 0.12 (g = 5). Les 12 images ne sont pas identiques. Leur diversite vient du bruit de depart x_T, different pour chaque image, et du bruit frais z ajoute a chaque etape.
     """)
     return
 
